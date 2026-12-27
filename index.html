@@ -7,7 +7,7 @@
   <script>
     const params = new URLSearchParams(location.search);
     const page = (params.get('page') || 'mobile').toLowerCase();
-    const target = page === 'dashboard' ? './dashboard.html' : './mobile.html';
+    const target = page === 'dashboard' ? './Dashboard.html' : './mobilewh.html';
     const qs = params.toString();
     location.replace(qs ? `${target}?${qs}` : target);
   </script>
