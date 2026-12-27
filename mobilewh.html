@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Warehouse App</title>
+  <style>
+    :root{
+      --bg:#f2f2f7;--card:#ffffff;--ink:#111827;--muted:#6b7280;
+      --line:#e5e7eb;--primary:#0f766e;--primary-ink:#ffffff;
+      --in:#0369a1;--out:#c2410c;--radius:16px;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:84px}
+    .app-bar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .app-left{display:flex;align-items:center;gap:8px}
+    .app-title{font-size:17px;font-weight:800;letter-spacing:-.02em}
+    .app-pill{font-size:10.5px;font-weight:700;background:#ecfdf5;color:var(--primary);padding:3px 9px;border-radius:999px}
+    .btn-history-top{border:1px solid var(--line);background:#fff;color:var(--ink);font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;cursor:pointer}
+    .container{max-width:540px;margin:0 auto;padding:14px}
+    .group{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+    .group-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:10px}
+    .row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .field{margin-bottom:10px}.field:last-child{margin-bottom:0}
+    label{display:block;font-size:11.5px;font-weight:700;color:#374151;margin-bottom:4px}
+    input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font-size:14.5px;background:#f9fafb;color:var(--ink)}
+    input[readonly]{background:#eef2f7;color:#475569;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px}
+    .upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .upload-tile{border:1.5px dashed #cbd5e1;border-radius:14px;padding:12px;text-align:center;background:#f8fafc;cursor:pointer;display:block}
+    .upload-tile strong{display:block;font-size:13px}.upload-tile small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+    .upload-tile input{display:none}
+    .dock{position:fixed;left:0;right:0;bottom:10px;padding:8px 14px;pointer-events:none;z-index:25}
+    .dock-inner{max-width:540px;margin:0 auto;pointer-events:auto}
+    .btn-submit{width:100%;height:48px;border:0;border-radius:14px;background:var(--primary);color:var(--primary-ink);font-size:15px;font-weight:800;cursor:pointer}
+    .toast{display:none;margin-bottom:12px;padding:12px 14px;border-radius:14px;font-size:13px;font-weight:700}
+    .toast.show{display:block}.toast.ok{background:#dcfce7;color:#166534}.toast.err{background:#fee2e2;color:#991b1b}
+    .sheet-backdrop{position:fixed;inset:0;background:rgba(17,24,39,.48);display:none;align-items:flex-end;justify-content:center;z-index:60}
+    .sheet-backdrop.open{display:flex}
+    .sheet{background:var(--bg);width:100%;max-width:540px;max-height:84vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}
+    .sheet-head{background:#fff;padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+    .sheet-title{font-size:15px;font-weight:800}.sheet-actions{display:flex;gap:6px}
+    .sheet-btn{border:1px solid var(--line);background:#f9fafb;font-size:12px;font-weight:700;padding:6px 10px;border-radius:10px;cursor:pointer}
+    .sheet-search{background:#fff;padding:10px 16px;border-bottom:1px solid var(--line)}
+    .sheet-list{padding:12px 16px 24px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+    .hist-card{background:#fff;border-radius:14px;padding:12px 14px}
+    .hist-top{display:flex;justify-content:space-between;margin-bottom:4px}
+    .hist-id{font-family:monospace;font-size:11.5px;font-weight:700;color:var(--muted)}
+    .hist-type{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px}
+    .hist-type.in{background:#e0f2fe;color:var(--in)}.hist-type.out{background:#ffedd5;color:var(--out)}
+    .hist-mat{font-size:13.5px;font-weight:700}.hist-meta{font-size:11.5px;color:var(--muted);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
+    .hist-empty{text-align:center;color:var(--muted);font-size:13px;padding:24px 12px}
+  </style>
+</head>
+<body>
+  <header class="app-bar">
+    <div class="app-left">
+      <div class="app-title">Warehouse Entry</div>
+      <span class="app-pill">MOBILE</span>
+    </div>
+    <button type="button" class="btn-history-top" id="btnOpenHistoryTop">Riwayat</button>
+  </header>
+
+  <main class="container">
+    <div class="toast" id="toast" role="status"></div>
+    <form id="trxForm">
+      <section class="group">
+        <div class="group-title">Identitas &amp; Lokasi</div>
+        <div class="row-2">
+          <div class="field"><label for="idInput">ID</label><input type="text" id="idInput" readonly /></div>
+          <div class="field"><label for="DATE">Tanggal</label><input type="date" id="DATE" required /></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="typeInput">TYPE</label><select id="typeInput" required></select></div>
+          <div class="field"><label for="statusInput">STATUS</label><select id="statusInput" required></select></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="regionalInput">REGIONAL</label><select id="regionalInput" required></select></div>
+          <div class="field"><label for="areaInput">AREA</label><select id="areaInput" required></select></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="WAREHOUSE">WAREHOUSE</label><input type="text" id="WAREHOUSE" /></div>
+          <div class="field"><label for="PARTNER">PARTNER</label><input type="text" id="PARTNER" /></div>
+        </div>
+        <div class="field"><label for="projectInput">PROJECT</label><select id="projectInput" required></select></div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Material &amp; Kuantitas</div>
+        <div class="row-2">
+          <div class="field"><label for="categoryInput">CATEGORY</label><select id="categoryInput" required></select></div>
+          <div class="field"><label for="materialCodeInput">MATERIAL_CODE</label><input type="text" id="materialCodeInput" readonly required /></div>
+        </div>
+        <div class="field"><label for="materialNameInput">MATERIAL_NAME</label><select id="materialNameInput" required></select></div>
+        <div class="row-2">
+          <div class="field"><label for="qtyInput">QTY</label><input type="number" step="any" id="qtyInput" required /></div>
+          <div class="field"><label for="unitInput">UNIT</label><select id="unitInput" required></select></div>
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Dokumen &amp; Tujuan</div>
+        <div class="row-2">
+          <div class="field"><label for="poNumberInput">PO_NUMBER</label><input type="text" id="poNumberInput" /></div>
+          <div class="field"><label for="doNumberInput">DO_NUMBER</label><input type="text" id="doNumberInput" /></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="receiverInput">RECEIVER</label><input type="text" id="receiverInput" /></div>
+          <div class="field"><label for="tujuanInput">TUJUAN</label><input type="text" id="tujuanInput" /></div>
+        </div>
+        <div class="field"><label for="REMARK">REMARK</label><textarea id="REMARK" rows="2"></textarea></div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Lampiran Bukti</div>
+        <div class="upload-grid">
+          <label class="upload-tile" for="photoFile">
+            <strong>Foto Material</strong><small id="photoName">Kamera / Galeri</small>
+            <input type="file" id="photoFile" accept="image/*" capture="environment" />
+          </label>
+          <label class="upload-tile" for="suratFile">
+            <strong>Surat Jalan</strong><small id="suratName">PDF / Foto</small>
+            <input type="file" id="suratFile" accept="image/*,.pdf" />
+          </label>
+        </div>
+      </section>
+
+      <div class="dock"><div class="dock-inner"><button type="submit" class="btn-submit" id="btnSave">Simpan Transaksi</button></div></div>
+    </form>
+  </main>
+
+  <div class="sheet-backdrop" id="historySheet" onclick="if(event.target===this)closeHistory()">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">Riwayat Transaksi</div>
+        <div class="sheet-actions">
+          <button type="button" class="sheet-btn" id="btnRefreshHistory">Refresh</button>
+          <button type="button" class="sheet-btn" onclick="closeHistory()">Tutup</button>
+        </div>
+      </div>
+      <div class="sheet-search"><input type="search" id="historySearch" placeholder="Cari ID, material, PO, regional..." /></div>
+      <div class="sheet-list" id="historyList"><div class="hist-empty">Memuat riwayat...</div></div>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script>
+    const REGION = ['JABODETABEK', 'BANTEN', 'JAWA BARAT', 'JAWA TENGAH', 'JAWA TIMUR'];
+    const MASTER = {
+      TYPE: ['INBOUND', 'OUTBOUND'], REGIONAL: REGION, AREA: REGION,
+      PROJECT: ['FTTH', 'FWA', 'BACKBONE', 'INTERKONKSI', 'BOQ', 'Internal Stock'],
+      CATEGORY: ['FIBER OPTIC', 'POLE', 'ONT', 'OTB', 'ODC', 'ODP', 'Stainless Belt', 'PRECON', 'Patchcord', 'CLAMP', 'X-FRAME', 'CLOSURE', 'HDPE'],
+      UNIT: ['PCS', 'M', 'ROLL', 'SET', 'BOX', 'UNIT'],
+      STATUS: ['COMPLETED', 'NY COMPLETED', 'RETURNED'],
+      MATERIAL: {
+        'FIBER OPTIC': ['FO - 2 Core', 'FO - 12 Core', 'FO - 24 Core', 'FO - 48 Core', 'FO - 96 Core', 'FO - 144 Core', 'FO - 288 Core'],
+        'POLE': ['POLE - 6', 'POLE - 7', 'POLE - 9', 'POLE - 12', 'POLE - Galvanize'],
+        'ONT': ['ONT - HUAWEI', 'ONT - FIBERHOME', 'ONT - NOKIA', 'ONT - COMNET', 'ONT - YINET'],
+        'OTB': ['OTB - 48 Core', 'OTB - 96 Core', 'OTB - 144 Core', 'OTB - 288 Core'],
+        'ODC': ['ODC 8 Port - Complete Inc Splitter 1 : 4 PLC SC/UPC', 'ODC 4 Port - Complete Inc Splitter 1 : 4 PLC SC/UPC'],
+        'ODP': ['ODP 8 Port - Complete Inc Splitter 1 : 8 Modular SC/UPC'],
+        'Patchcord': ['Patchcord - LC-LC/UPC Duplex 3 Meter', 'Patchcord - LC-LC 5M', 'Patchcord - SC/UPC - LC/UPC Duplex 10 meter', 'Patchcord - SC-SC/UPC Simplex 3 Meter Outdoor', 'Patchcord - SC-LC/UPC Duplex 3 Meter', 'Patchcord - SC-LC 3M Simplex', 'Patchcord - SC-LC UPC Duplex 5 meter'],
+        'Stainless Belt': ['Stainless Belt 50 M - Feeder'],
+        'PRECON': ['PRECON - 50M', 'PRECON - 100M', 'PRECON - 150M'],
+        'CLAMP': ['CLAMP A', 'CLAMP S', 'CLAMP RING', 'CLAMP - DEADEND', 'CLAMP - Hook', 'CLAMP - Stopping Buckler', 'CLAMP - Strengh Clamp Feeder 25/50', 'CLAMP - Strengh Clamp Feeder 50/70', 'CLAMP - Strengh Clamp Feeder 70/90'],
+        'X-FRAME': ['X-FRAME - 40x40', 'X-FRAME - 80x80'],
+        'CLOSURE': ['CLOSURE - 12 Core', 'CLOSURE - 24 Core - Mini', 'CLOSURE - 24 Core', 'CLOSURE - 48 Core', 'CLOSURE - 96 Core', 'CLOSURE - 144 Core', 'CLOSURE - 288 Core'],
+        'HDPE': ['HDPE 40/33 mm']
+      }
+    };
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    let historyRows = [], historyLoaded = false;
+
+    async function apiCall(action, payload = {}) {
+      const apiUrl = window.APP_CONFIG && window.APP_CONFIG.API_URL;
+      if (!apiUrl || apiUrl.includes('DEPLOYMENT_ID')) throw new Error('Atur API_URL di config.js terlebih dahulu.');
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, payload })
+      });
+      const data = await res.json();
+      if (!res.ok || data.ok === false) throw new Error(data.message || 'Gagal menghubungi server.');
+      return data;
+    }
+
+    function generateTrxId() {
+      const d = new Date(), p = n => String(n).padStart(2, '0');
+      return 'TRX-' + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '-' + Math.floor(100 + Math.random()*900);
+    }
+
+    function fillSelect(el, list) {
+      el.innerHTML = '<option value="">-- Pilih --</option>' + (list || []).map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+      el.value = '';
+    }
+
+    function buildMaterialCode(cat, idx) {
+      const prefix = String(cat || 'MAT').toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 6);
+      return prefix + '-' + String(idx + 1).padStart(3, '0');
+    }
+
+    function syncMaterialDropdown() {
+      const cat = $('categoryInput').value;
+      const names = MASTER.MATERIAL[cat] || [];
+      fillSelect($('materialNameInput'), names);
+      $('materialCodeInput').value = '';
+    }
+
+    function resetForm() {
+      fillSelect($('typeInput'), MASTER.TYPE);
+      fillSelect($('statusInput'), MASTER.STATUS);
+      fillSelect($('regionalInput'), MASTER.REGIONAL);
+      fillSelect($('areaInput'), MASTER.AREA);
+      fillSelect($('projectInput'), MASTER.PROJECT);
+      fillSelect($('categoryInput'), MASTER.CATEGORY);
+      fillSelect($('unitInput'), MASTER.UNIT);
+      fillSelect($('materialNameInput'), []);
+      $('materialCodeInput').value = '';
+      $('idInput').value = generateTrxId();
+      ['WAREHOUSE','PARTNER','qtyInput','poNumberInput','doNumberInput','receiverInput','tujuanInput','REMARK'].forEach(id => $(id).value = '');
+      $('photoFile').value = ''; $('suratFile').value = '';
+      $('photoName').textContent = 'Kamera / Galeri'; $('suratName').textContent = 'PDF / Foto';
+    }
+
+    function showToast(msg, ok) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.className = 'toast show ' + (ok ? 'ok' : 'err');
+    }
+
+    function renderHistory() {
+      const q = ($('historySearch').value || '').trim().toLowerCase();
+      const rows = historyRows.filter(r => !q || [r.ID,r.MATERIAL_NAME,r.MATERIAL_CODE,r.PO_NUMBER,r.REGIONAL,r.TYPE].some(v => String(v||'').toLowerCase().includes(q))).slice(0, 50);
+      if (!rows.length) { $('historyList').innerHTML = '<div class="hist-empty">Tidak ada transaksi riwayat.</div>'; return; }
+      $('historyList').innerHTML = rows.map(r => {
+        const t = String(r.TYPE||'').toUpperCase();
+        return `<div class="hist-card"><div class="hist-top"><span class="hist-id">${esc(r.ID||'-')}</span><span class="hist-type ${t==='OUTBOUND'?'out':'in'}">${esc(t||'TRX')}</span></div><div class="hist-mat">${esc(r.MATERIAL_NAME||'-')} · ${esc(r.QTY||0)} ${esc(r.UNIT||'')}</div><div class="hist-meta"><span>${esc(r.DATE||'-')}</span><span>${esc(r.REGIONAL||'-')}</span></div></div>`;
+      }).join('');
+    }
+
+    async function loadHistory(force) {
+      if (historyLoaded && !force) return renderHistory();
+      $('historyList').innerHTML = '<div class="hist-empty">Memuat riwayat...</div>';
+      try {
+        const data = await apiCall('getWarehouseMobileData');
+        historyRows = data.rows || [];
+        historyLoaded = true;
+        renderHistory();
+      } catch (err) {
+        $('historyList').innerHTML = `<div class="hist-empty">Gagal memuat: ${esc(err.message)}</div>`;
+      }
+    }
+
+    function openHistory() { $('historySheet').classList.add('open'); loadHistory(false); }
+    function closeHistory() { $('historySheet').classList.remove('open'); }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        const r = new FileReader();
+        r.onload = () => { const s = String(r.result||''); const i = s.indexOf(','); resolve({ base64: i>=0?s.slice(i+1):s, mime: file.type||'application/octet-stream' }); };
+        r.onerror = reject; r.readAsDataURL(file);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      resetForm();
+      const qs = new URLSearchParams(location.search);
+      $('DATE').value = qs.get('from') || new Date().toISOString().slice(0, 10);
+      $('btnOpenHistoryTop').addEventListener('click', openHistory);
+      $('btnRefreshHistory').addEventListener('click', () => loadHistory(true));
+      $('historySearch').addEventListener('input', renderHistory);
+      $('categoryInput').addEventListener('change', syncMaterialDropdown);
+      $('materialNameInput').addEventListener('change', () => {
+        const names = MASTER.MATERIAL[$('categoryInput').value] || [];
+        const idx = names.indexOf($('materialNameInput').value);
+        $('materialCodeInput').value = idx >= 0 ? buildMaterialCode($('categoryInput').value, idx) : '';
+      });
+      $('photoFile').addEventListener('change', e => $('photoName').textContent = e.target.files[0]?.name || 'Kamera / Galeri');
+      $('suratFile').addEventListener('change', e => $('suratName').textContent = e.target.files[0]?.name || 'PDF / Foto');
+
+      $('trxForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const reqIds = ['typeInput','regionalInput','areaInput','projectInput','categoryInput','materialNameInput','materialCodeInput','unitInput','statusInput'];
+        if (reqIds.some(id => !$(id).value)) return showToast('Lengkapi semua pilihan dropdown terlebih dahulu.', false);
+        const btn = $('btnSave'); btn.disabled = true; showToast('Menyimpan transaksi...', true);
+        try {
+          const photo = await readFileAsBase64($('photoFile').files[0]);
+          const surat = await readFileAsBase64($('suratFile').files[0]);
+          const payload = {
+            ID: $('idInput').value, DATE: $('DATE').value, TYPE: $('typeInput').value,
+            REGIONAL: $('regionalInput').value, AREA: $('areaInput').value, WAREHOUSE: $('WAREHOUSE').value,
+            PARTNER: $('PARTNER').value, PROJECT: $('projectInput').value, CATEGORY: $('categoryInput').value,
+            MATERIAL_CODE: $('materialCodeInput').value, MATERIAL_NAME: $('materialNameInput').value,
+            UNIT: $('unitInput').value, QTY: Number($('qtyInput').value) || 0,
+            PO_NUMBER: $('poNumberInput').value, DO_NUMBER: $('doNumberInput').value,
+            RECEIVER: $('receiverInput').value, TUJUAN: $('tujuanInput').value,
+            STATUS: $('statusInput').value, REMARK: $('REMARK').value,
+            photoBase64: photo?.base64 || '', photoMime: photo?.mime || '',
+            suratBase64: surat?.base64 || '', suratMime: surat?.mime || ''
+          };
+          const res = await apiCall('saveWarehouseTransaction', payload);
+          showToast('Tersimpan · ID: ' + (res.id || payload.ID), true);
+          historyLoaded = false;
+          resetForm();
+          $('DATE').value = new Date().toISOString().slice(0, 10);
+        } catch (err) {
+          showToast('Gagal: ' + err.message, false);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
