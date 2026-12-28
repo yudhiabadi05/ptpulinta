@@ -49,12 +49,30 @@
     .hist-type.in{background:#e0f2fe;color:var(--in)}.hist-type.out{background:#ffedd5;color:var(--out)}
     .hist-mat{font-size:13.5px;font-weight:700}.hist-meta{font-size:11.5px;color:var(--muted);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
     .hist-empty{text-align:center;color:var(--muted);font-size:13px;padding:24px 12px}
+    .brand-lockup{display:flex;align-items:center;gap:10px}
+    .brand-logo{width:34px;height:34px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--line);padding:3px;flex-shrink:0}
+    .brand-fallback{width:34px;height:34px;border-radius:8px;background:#ecfdf5;color:var(--primary);display:none;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0}
+    .brand-text{display:flex;flex-direction:column;line-height:1.15}
+    .brand-company{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.02em;margin-top:2px}
+    .app-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   </style>
 </head>
 <body>
   <header class="app-bar">
-    <div class="app-left">
-      <div class="app-title">Warehouse Entry</div>
+      <div class="app-left">
+        <div class="brand-lockup">
+          <img
+            src="./logo.png"
+            alt="Logo Perusahaan"
+            class="brand-logo"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+          />
+        <div class="brand-fallback" aria-hidden="true">PT</div>
+        <div class="brand-text">
+          <div class="app-title">Warehouse Entry</div>
+          <div class="brand-company">PT.....</div>
+        </div>
+      </div>
       <span class="app-pill">MOBILE</span>
     </div>
     <button type="button" class="btn-history-top" id="btnOpenHistoryTop">Riwayat</button>
