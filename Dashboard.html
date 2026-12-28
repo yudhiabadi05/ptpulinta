@@ -8,7 +8,7 @@
   <style>
     :root{
       --bg:#f2f4f7;--card:#ffffff;--ink:#111827;--muted:#6b7280;
-      --line:#e5e7eb;--primary:#0f766e;--in:#0369a1;--out:#c2410c;
+      --line:#e5e7eb;--primary:#0f766e;--req:#6d28d9;--in:#0369a1;--ret:#047857;--out:#c2410c;
       --radius:14px;
     }
     *{box-sizing:border-box}
@@ -20,33 +20,42 @@
     .nav-actions{display:flex;gap:8px;flex-wrap:wrap}
     .btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 13px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
     .btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .btn.req{background:var(--req);color:#fff;border-color:var(--req)}
+    .btn.sm{padding:4px 9px;font-size:11.5px;border-radius:8px}
     .btn:disabled{opacity:.55;cursor:not-allowed}
 
-    .wrap{max-width:1280px;margin:0 auto;padding:18px 20px 36px}
+    .wrap{max-width:1320px;margin:0 auto;padding:18px 20px 36px}
     .notice{display:none;margin-bottom:14px;padding:12px 14px;border-radius:12px;font-size:13px;font-weight:700}
     .notice.show{display:block}.notice.ok{background:#dcfce7;color:#166534}.notice.err{background:#fee2e2;color:#991b1b}
 
-    .filters{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+    .filters{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;align-items:end}
     label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase}
     input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;background:#f9fafb;color:var(--ink)}
 
-    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-bottom:16px}
     .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
     .kpi .k-label{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase}
-    .kpi .k-val{font-size:24px;font-weight:800;margin-top:6px}
-    .kpi.in .k-val{color:var(--in)}.kpi.out .k-val{color:var(--out)}
+    .kpi .k-val{font-size:23px;font-weight:800;margin-top:6px}
+    .kpi.req .k-val{color:var(--req)}.kpi.in .k-val{color:var(--in)}.kpi.ret .k-val{color:var(--ret)}.kpi.out .k-val{color:var(--out)}
 
     .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:16px}
     .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
     .card h2{margin:0 0 10px;font-size:14px;font-weight:800}
-    .chart-box{position:relative;height:260px}
+    .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+    .card-head h2{margin:0}
+    .chart-sub{font-size:11.5px;color:var(--muted);font-weight:600}
+    .chart-box{position:relative;height:280px}
+    canvas.clickable{cursor:pointer}
 
     .table-wrap{overflow:auto;max-height:460px}
     table{width:100%;border-collapse:collapse;font-size:13px}
     th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
     th{position:sticky;top:0;background:#f9fafb;font-size:11.5px;text-transform:uppercase;color:var(--muted)}
     .pill{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;display:inline-block}
-    .pill.in{background:#e0f2fe;color:var(--in)}.pill.out{background:#ffedd5;color:var(--out)}
+    .pill.req{background:#ede9fe;color:var(--req)}
+    .pill.in{background:#e0f2fe;color:var(--in)}
+    .pill.ret{background:#d1fae5;color:var(--ret)}
+    .pill.out{background:#ffedd5;color:var(--out)}
     .empty{text-align:center;color:var(--muted);padding:28px 12px}
 
     .brand-lockup{display:flex;align-items:center;gap:10px}
@@ -55,6 +64,19 @@
     .brand-text{display:flex;flex-direction:column;line-height:1.15}
     .brand-company{font-size:11px;font-weight:700;color:var(--muted);margin-top:2px}
 
+    .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+    .modal-backdrop.open{display:flex}
+    .modal-box{width:100%;max-width:440px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 16px 40px rgba(15,23,42,.18);max-height:92vh;overflow:auto}
+    .modal-box.wide{max-width:760px}
+    .modal-box h3{margin:0 0 12px;font-size:16px;font-weight:800}
+    .modal-grid{display:grid;gap:10px}
+    .po-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+    .items-table-wrap{overflow:auto;max-height:380px;border:1px solid var(--line);border-radius:10px}
+    .items-table{width:100%;border-collapse:collapse;font-size:13px}
+    .items-table th,.items-table td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+    .items-table th{position:sticky;top:0;background:#f9fafb;font-size:11.5px;color:var(--muted)}
+    .items-table input.mr-qty{width:110px;padding:6px 8px;font-size:13px;background:#fff}
+    .modal-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
   </style>
 </head>
 <body>
@@ -62,7 +84,7 @@
     <div class="brand">
       <div class="brand-lockup">
         <img
-          src="./logo.png"
+          src="./Logo.png"
           alt="Logo Perusahaan"
           class="brand-logo"
           onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
@@ -70,12 +92,18 @@
         <div class="brand-fallback" aria-hidden="true">PT</div>
         <div class="brand-text">
           <h1>Warehouse Dashboard</h1>
-          <div class="brand-company">PT.PULINTA</div>
+          <div class="brand-company">PT.NURIZ BERKAH ABADI</div>
         </div>
       </div>
       <span class="badge">GITHUB PAGES</span>
     </div>
 
+    <div class="nav-actions">
+      <a class="btn" href="./mobilewh.html">Form Mobile</a>
+      <button type="button" class="btn req" id="btnOpenMrModal">+ Input MR per PO</button>
+      <button type="button" class="btn" id="btnRefresh">Refresh</button>
+      <button type="button" class="btn primary" id="btnExport">Export Recon</button>
+    </div>
   </header>
 
   <main class="wrap">
@@ -86,58 +114,178 @@
       <div><label for="fTo">Sampai Tanggal</label><input type="date" id="fTo" /></div>
       <div>
         <label for="fType">Type</label>
-        <select id="fType"><option value="">Semua</option><option value="INBOUND">INBOUND</option><option value="OUTBOUND">OUTBOUND</option></select>
+        <select id="fType">
+          <option value="">Semua</option>
+          <option value="REQUEST">REQUEST</option>
+          <option value="INBOUND">INBOUND</option>
+          <option value="OUTBOUND">OUTBOUND</option>
+        </select>
+      </div>
+      <div>
+        <label for="fSubType">Sub Type</label>
+        <select id="fSubType">
+          <option value="">Semua</option>
+          <option value="NEW_REQ">NEW_REQ</option>
+          <option value="RESTOCK_REQ">RESTOCK_REQ</option>
+          <option value="MOS_PO">MOS_PO</option>
+          <option value="RETURN_OUTBOUND">RETURN_OUTBOUND</option>
+          <option value="USAGE">USAGE</option>
+          <option value="DISPATCH">DISPATCH</option>
+        </select>
       </div>
       <div><label for="fRegional">Regional</label><select id="fRegional"><option value="">Semua</option></select></div>
       <div><label for="fCategory">Category</label><select id="fCategory"><option value="">Semua</option></select></div>
-      <div><label for="fSearch">Cari</label><input type="search" id="fSearch" placeholder="ID, material, PO, status..." /></div>
+      <div><label for="fSearch">Cari</label><input type="search" id="fSearch" placeholder="ID, Ref, material, PO..." /></div>
     </section>
 
     <section class="kpis">
-      <div class="kpi"><div class="k-label">Total Transaksi</div><div class="k-val" id="kpiCount">0</div></div>
-      <div class="kpi in"><div class="k-label">Total Qty Inbound</div><div class="k-val" id="kpiIn">0</div></div>
-      <div class="kpi out"><div class="k-label">Total Qty Outbound</div><div class="k-val" id="kpiOut">0</div></div>
-      <div class="kpi"><div class="k-label">Net Balance (In - Out)</div><div class="k-val" id="kpiNet">0</div></div>
+      <div class="kpi req"><div class="k-label">Material Request</div><div class="k-val" id="kpiReq">0</div></div>
+      <div class="kpi in"><div class="k-label">Inbound MOS (PO)</div><div class="k-val" id="kpiMos">0</div></div>
+      <div class="kpi ret"><div class="k-label">Return Sisa Outbound</div><div class="k-val" id="kpiRet">0</div></div>
+      <div class="kpi out"><div class="k-label">Outbound (Dipakai)</div><div class="k-val" id="kpiOut">0</div></div>
+      <div class="kpi"><div class="k-label">Balance Gudang</div><div class="k-val" id="kpiBal">0</div></div>
     </section>
 
     <section class="charts">
-      <div class="card"><h2>Qty per Kategori</h2><div class="chart-box"><canvas id="chartCategory"></canvas></div></div>
-      <div class="card"><h2>Qty per Regional</h2><div class="chart-box"><canvas id="chartRegional"></canvas></div></div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 id="titleChartCategory">Qty per Kategori</h2>
+            <div class="chart-sub" id="subChartCategory">Klik bar untuk melihat per Material Name</div>
+          </div>
+          <button type="button" class="btn sm" id="btnBackCategory" style="display:none;">← Kembali</button>
+        </div>
+        <div class="chart-box"><canvas id="chartCategory" class="clickable"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 id="titleChartRegional">Qty per Regional</h2>
+            <div class="chart-sub" id="subChartRegional">Klik bar untuk melihat per Stasiun</div>
+          </div>
+          <button type="button" class="btn sm" id="btnBackRegional" style="display:none;">← Kembali</button>
+        </div>
+        <div class="chart-box"><canvas id="chartRegional" class="clickable"></canvas></div>
+      </div>
     </section>
 
     <section class="card">
-      <h2>Daftar Transaksi</h2>
+      <h2>Daftar Transaksi (Request • Inbound • Return • Outbound)</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>ID</th><th>Date</th><th>Type</th><th>Regional</th><th>Project</th>
-              <th>Category</th><th>Code</th><th>Material</th><th>Qty</th><th>Unit</th><th>Status</th>
+              <th>ID</th><th>Date</th><th>Type</th><th>Sub Type</th><th>Ref ID</th>
+              <th>Regional</th><th>Project</th><th>Category</th><th>Material</th>
+              <th>Qty</th><th>Unit</th><th>PO</th><th>Status</th>
             </tr>
           </thead>
-          <tbody id="tblBody"><tr><td colspan="11" class="empty">Memuat data...</td></tr></tbody>
+          <tbody id="tblBody"><tr><td colspan="13" class="empty">Memuat data...</td></tr></tbody>
         </table>
       </div>
     </section>
   </main>
 
+  <div class="modal-backdrop" id="mrModal" aria-hidden="true">
+    <div class="modal-box wide">
+      <h3>Input Material Request per PO</h3>
+      <div class="po-meta-grid">
+        <div><label for="mrPoNumber">No. PO (Wajib)</label><input type="text" id="mrPoNumber" placeholder="Contoh: PO-2026-001" /></div>
+        <div><label for="mrMitra">Mitra</label><input type="text" id="mrMitra" placeholder="Nama Mitra" /></div>
+        <div><label for="mrStasiun">Stasiun</label><input type="text" id="mrStasiun" placeholder="Nama Stasiun / Area" /></div>
+        <div><label for="mrAlamat">Alamat Gudang</label><input type="text" id="mrAlamat" placeholder="Alamat Gudang" /></div>
+      </div>
+
+      <div class="items-table-wrap">
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Material Description</th>
+              <th>UoM</th>
+              <th>Qty Request</th>
+            </tr>
+          </thead>
+          <tbody id="mrItemsBody">
+            <tr><td colspan="4" class="empty">Memuat daftar Material Description...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btnCancelMr">Batal</button>
+        <button type="button" class="btn req" id="btnSaveMrBatch">Simpan Material Request</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="exportModal" aria-hidden="true">
+    <div class="modal-box">
+      <h3>Export Recon Material</h3>
+      <div class="modal-grid">
+        <div>
+          <label for="expPoNumber">No PO (Wajib)</label>
+          <select id="expPoNumber"><option value="">-- Pilih No PO --</option></select>
+        </div>
+        <div><label for="expMitra">Mitra</label><input type="text" id="expMitra" placeholder="Opsional" /></div>
+        <div><label for="expStasiun">Stasiun / Area</label><input type="text" id="expStasiun" placeholder="Opsional" /></div>
+        <div><label for="expAlamat">Alamat Gudang</label><input type="text" id="expAlamat" placeholder="Opsional" /></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btnCancelExport">Batal</button>
+        <button type="button" class="btn primary" id="btnConfirmExport">Download Excel</button>
+      </div>
+    </div>
+  </div>
+
   <script src="./config.js"></script>
   <script>
     const $ = id => document.getElementById(id);
-    const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    let allRows = [], chartCat = null, chartReg = null;
+    const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    let allRows = [], templateItems = [], chartCat = null, chartReg = null;
+    let selectedCategoryDrill = '';
+    let selectedRegionalDrill = '';
+
+    const barValueLabelsPlugin = {
+      id: 'barValueLabels',
+      afterDatasetsDraw(chart) {
+        const { ctx, chartArea } = chart;
+        if (!chartArea) return;
+        const meta = chart.getDatasetMeta(0);
+        if (!meta || !meta.data) return;
+
+        ctx.save();
+        ctx.font = '700 11px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+        ctx.fillStyle = '#111827';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+
+        meta.data.forEach((bar, idx) => {
+          const raw = chart.data.datasets[0].data[idx];
+          const val = Number(raw) || 0;
+          if (val === 0) return;
+          const label = val.toLocaleString('id-ID');
+          const yPos = Math.max(bar.y - 4, chartArea.top + 12);
+          ctx.fillText(label, bar.x, yPos);
+        });
+
+        ctx.restore();
+      }
+    };
 
     function showNotice(msg, ok = true) {
       const el = $('notice');
+      if (!el) return;
       el.textContent = msg;
       el.className = 'notice show ' + (ok ? 'ok' : 'err');
     }
 
     async function apiCall(action, payload = {}) {
-      const apiUrl = window.APP_CONFIG && window.APP_CONFIG.API_URL;
-      if (!apiUrl || apiUrl.includes('DEPLOYMENT_ID')) {
-        throw new Error('Atur API_URL di config.js terlebih dahulu.');
-      }
+      const cfg = window.APP_CONFIG || {};
+      const apiUrl = (cfg.API_URL || '').trim()
+        || 'https://script.google.com/macros/s/AKfycbyRaKPWQFKQZE1DifyNZiZoToyKOU2NhsxgIgQ1sNqTUy4O4QQqA8S2gIQ0zmQo58OY/exec';
+
       const res = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -151,6 +299,7 @@
     function populateFilterOptions(rows) {
       const fill = (selId, key) => {
         const sel = $(selId);
+        if (!sel) return;
         const prev = sel.value;
         const vals = [...new Set(rows.map(r => r[key]).filter(Boolean))].sort();
         sel.innerHTML = '<option value="">Semua</option>' + vals.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
@@ -164,6 +313,7 @@
       const from = $('fFrom').value;
       const to = $('fTo').value;
       const type = $('fType').value;
+      const sub = $('fSubType').value;
       const reg = $('fRegional').value;
       const cat = $('fCategory').value;
       const q = ($('fSearch').value || '').trim().toLowerCase();
@@ -173,10 +323,11 @@
         if (from && d && d < from) return false;
         if (to && d && d > to) return false;
         if (type && String(r.TYPE || '').toUpperCase() !== type) return false;
+        if (sub && String(r.SUB_TYPE || '').toUpperCase() !== sub) return false;
         if (reg && r.REGIONAL !== reg) return false;
         if (cat && r.CATEGORY !== cat) return false;
         if (q) {
-          const hit = [r.ID,r.MATERIAL_NAME,r.MATERIAL_CODE,r.PO_NUMBER,r.STATUS,r.WAREHOUSE,r.PROJECT]
+          const hit = [r.ID,r.REF_ID,r.MATERIAL_NAME,r.MATERIAL_CODE,r.PO_NUMBER,r.STATUS,r.WAREHOUSE,r.PROJECT,r.AREA]
             .some(v => String(v || '').toLowerCase().includes(q));
           if (!hit) return false;
         }
@@ -184,72 +335,165 @@
       });
     }
 
+    function sumByKey(rows, keyFn) {
+      const map = {};
+      rows.forEach(r => {
+        const k = String(keyFn(r) || 'LAINNYA').trim() || 'LAINNYA';
+        const qty = Math.abs(Number(r.QTY) || 0);
+        map[k] = (map[k] || 0) + qty;
+      });
+      return Object.entries(map).sort((a, b) => b[1] - a[1]);
+    }
+
+    function buildBarChart(prev, canvasId, entries, color, onBarClick) {
+      if (prev) prev.destroy();
+      const labels = entries.map(e => e[0]);
+      const values = entries.map(e => e[1]);
+      const maxVal = values.length ? Math.max(...values) : 0;
+
+      return new Chart($(canvasId), {
+        type: 'bar',
+        plugins: [barValueLabelsPlugin],
+        data: {
+          labels,
+          datasets: [{
+            label: 'Qty',
+            data: values,
+            backgroundColor: color,
+            borderRadius: 6,
+            maxBarThickness: 56
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 20 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => `Qty: ${(Number(ctx.parsed.y) || 0).toLocaleString('id-ID')}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              suggestedMax: maxVal > 0 ? maxVal * 1.15 : 10,
+              ticks: {
+                callback: v => Number(v).toLocaleString('id-ID')
+              }
+            }
+          },
+          onClick(event, elements) {
+            if (!onBarClick || !elements || !elements.length) return;
+            const idx = elements[0].index;
+            const label = labels[idx];
+            if (label) onBarClick(label);
+          }
+        }
+      });
+    }
+
     function renderCharts(rows) {
-      const sumBy = key => {
-        const map = {};
-        rows.forEach(r => {
-          const k = r[key] || 'LAINNYA';
-          const qty = Number(r.QTY) || 0;
-          const sign = String(r.TYPE || '').toUpperCase() === 'OUTBOUND' ? -qty : qty;
-          map[k] = (map[k] || 0) + Math.abs(qty);
-          if (key === '_net') map[k] = (map[k] || 0) + sign;
+      // 1. Kategori -> drill-down ke Material Name
+      const catNames = new Set(rows.map(r => String(r.CATEGORY || 'LAINNYA').trim() || 'LAINNYA'));
+      if (selectedCategoryDrill && !catNames.has(selectedCategoryDrill)) {
+        selectedCategoryDrill = '';
+      }
+
+      if (selectedCategoryDrill) {
+        const catRows = rows.filter(r => (String(r.CATEGORY || 'LAINNYA').trim() || 'LAINNYA') === selectedCategoryDrill);
+        const matEntries = sumByKey(catRows, r => r.MATERIAL_NAME).slice(0, 20);
+        $('titleChartCategory').textContent = `Qty per Material — ${selectedCategoryDrill}`;
+        $('subChartCategory').textContent = 'Menampilkan top material (klik Kembali untuk ke Kategori)';
+        $('btnBackCategory').style.display = 'inline-flex';
+        chartCat = buildBarChart(chartCat, 'chartCategory', matEntries, '#0f766e', null);
+      } else {
+        const catEntries = sumByKey(rows, r => r.CATEGORY);
+        $('titleChartCategory').textContent = 'Qty per Kategori';
+        $('subChartCategory').textContent = 'Klik bar untuk melihat per Material Name';
+        $('btnBackCategory').style.display = 'none';
+        chartCat = buildBarChart(chartCat, 'chartCategory', catEntries, '#0f766e', label => {
+          selectedCategoryDrill = label;
+          renderCharts(rows);
         });
-        return map;
-      };
+      }
 
-      const catMap = sumBy('CATEGORY');
-      const regMap = sumBy('REGIONAL');
+      // 2. Regional -> drill-down ke Stasiun (AREA)
+      const regNames = new Set(rows.map(r => String(r.REGIONAL || 'LAINNYA').trim() || 'LAINNYA'));
+      if (selectedRegionalDrill && !regNames.has(selectedRegionalDrill)) {
+        selectedRegionalDrill = '';
+      }
 
-      const buildChart = (prev, canvasId, map, color) => {
-        if (prev) prev.destroy();
-        const labels = Object.keys(map);
-        const data = labels.map(k => map[k]);
-        return new Chart($(canvasId), {
-          type: 'bar',
-          data: { labels, datasets: [{ label: 'Qty', data, backgroundColor: color, borderRadius: 6 }] },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      if (selectedRegionalDrill) {
+        const regRows = rows.filter(r => (String(r.REGIONAL || 'LAINNYA').trim() || 'LAINNYA') === selectedRegionalDrill);
+        const stationEntries = sumByKey(regRows, r => r.AREA || r.WAREHOUSE || 'LAINNYA').slice(0, 20);
+        $('titleChartRegional').textContent = `Qty per Stasiun — ${selectedRegionalDrill}`;
+        $('subChartRegional').textContent = 'Menampilkan per Stasiun / Area (klik Kembali untuk ke Regional)';
+        $('btnBackRegional').style.display = 'inline-flex';
+        chartReg = buildBarChart(chartReg, 'chartRegional', stationEntries, '#0369a1', null);
+      } else {
+        const regEntries = sumByKey(rows, r => r.REGIONAL);
+        $('titleChartRegional').textContent = 'Qty per Regional';
+        $('subChartRegional').textContent = 'Klik bar untuk melihat per Stasiun';
+        $('btnBackRegional').style.display = 'none';
+        chartReg = buildBarChart(chartReg, 'chartRegional', regEntries, '#0369a1', label => {
+          selectedRegionalDrill = label;
+          renderCharts(rows);
         });
-      };
-
-      chartCat = buildChart(chartCat, 'chartCategory', catMap, '#0f766e');
-      chartReg = buildChart(chartReg, 'chartRegional', regMap, '#0369a1');
+      }
     }
 
     function renderAll() {
       const rows = getFilteredRows();
-      let inQty = 0, outQty = 0;
+      let reqQty = 0, mosQty = 0, retQty = 0, outQty = 0;
+
       rows.forEach(r => {
         const q = Number(r.QTY) || 0;
-        if (String(r.TYPE || '').toUpperCase() === 'OUTBOUND') outQty += q;
-        else inQty += q;
+        const t = String(r.TYPE || '').toUpperCase();
+        const s = String(r.SUB_TYPE || '').toUpperCase();
+        if (t === 'REQUEST') reqQty += q;
+        else if (t === 'INBOUND') {
+          if (s === 'RETURN_OUTBOUND') retQty += q;
+          else mosQty += q;
+        } else if (t === 'OUTBOUND') {
+          outQty += q;
+        }
       });
 
-      $('kpiCount').textContent = rows.length.toLocaleString('id-ID');
-      $('kpiIn').textContent = inQty.toLocaleString('id-ID');
+      const balance = (mosQty + retQty) - outQty;
+      $('kpiReq').textContent = reqQty.toLocaleString('id-ID');
+      $('kpiMos').textContent = mosQty.toLocaleString('id-ID');
+      $('kpiRet').textContent = retQty.toLocaleString('id-ID');
       $('kpiOut').textContent = outQty.toLocaleString('id-ID');
-      $('kpiNet').textContent = (inQty - outQty).toLocaleString('id-ID');
+      $('kpiBal').textContent = balance.toLocaleString('id-ID');
 
       renderCharts(rows);
 
       if (!rows.length) {
-        $('tblBody').innerHTML = '<tr><td colspan="11" class="empty">Tidak ada data sesuai filter.</td></tr>';
+        $('tblBody').innerHTML = '<tr><td colspan="13" class="empty">Tidak ada data sesuai filter.</td></tr>';
         return;
       }
 
       $('tblBody').innerHTML = rows.slice(0, 200).map(r => {
         const t = String(r.TYPE || '').toUpperCase();
+        const s = String(r.SUB_TYPE || '').toUpperCase();
+        const pillCls = t === 'REQUEST' ? 'req' : (t === 'OUTBOUND' ? 'out' : (s === 'RETURN_OUTBOUND' ? 'ret' : 'in'));
         return `<tr>
           <td>${esc(r.ID)}</td><td>${esc(r.DATE)}</td>
-          <td><span class="pill ${t==='OUTBOUND'?'out':'in'}">${esc(t)}</span></td>
+          <td><span class="pill ${pillCls}">${esc(t)}</span></td>
+          <td>${esc(s || '-')}</td><td>${esc(r.REF_ID || '-')}</td>
           <td>${esc(r.REGIONAL)}</td><td>${esc(r.PROJECT)}</td><td>${esc(r.CATEGORY)}</td>
-          <td>${esc(r.MATERIAL_CODE)}</td><td>${esc(r.MATERIAL_NAME)}</td>
-          <td>${esc(r.QTY)}</td><td>${esc(r.UNIT)}</td><td>${esc(r.STATUS)}</td>
+          <td>${esc(r.MATERIAL_NAME)}</td><td>${esc(r.QTY)}</td><td>${esc(r.UNIT)}</td>
+          <td>${esc(r.PO_NUMBER || '-')}</td><td>${esc(r.STATUS)}</td>
         </tr>`;
       }).join('');
     }
 
     async function loadData() {
-      $('btnRefresh').disabled = true;
+      const btn = $('btnRefresh');
+      if (btn) btn.disabled = true;
       try {
         const data = await apiCall('getWarehouseMobileData');
         allRows = Array.isArray(data.rows) ? data.rows : [];
@@ -258,64 +502,254 @@
         showNotice(`Memuat ${allRows.length} baris transaksi.`, true);
       } catch (err) {
         showNotice('Gagal memuat dashboard: ' + err.message, false);
-        $('tblBody').innerHTML = `<tr><td colspan="11" class="empty">${esc(err.message)}</td></tr>`;
+        $('tblBody').innerHTML = `<tr><td colspan="13" class="empty">${esc(err.message)}</td></tr>`;
       } finally {
-        $('btnRefresh').disabled = false;
+        if (btn) btn.disabled = false;
       }
     }
 
-    async function handleExport() {
-      $('btnExport').disabled = true;
-      showNotice('Menyiapkan export Recon Material...', true);
+    function renderMrTemplateRows(items) {
+      if (!items.length) {
+        $('mrItemsBody').innerHTML = '<tr><td colspan="4" class="empty">Daftar Material Description di sheet Recon Material kosong.</td></tr>';
+        return;
+      }
+      $('mrItemsBody').innerHTML = items.map((it, idx) => `
+        <tr data-name="${esc(it.MATERIAL_NAME)}" data-unit="${esc(it.UNIT || 'PCS')}">
+          <td>${idx + 1}</td>
+          <td>${esc(it.MATERIAL_NAME)}</td>
+          <td>${esc(it.UNIT || 'PCS')}</td>
+          <td><input type="number" class="mr-qty" min="0" step="any" placeholder="0" /></td>
+        </tr>
+      `).join('');
+    }
+
+    async function openMrModal() {
+      $('mrPoNumber').value = '';
+      $('mrMitra').value = '';
+      $('mrStasiun').value = '';
+      $('mrAlamat').value = '';
+      $('mrModal').classList.add('open');
+      $('mrModal').setAttribute('aria-hidden', 'false');
+
+      if (!templateItems.length) {
+        $('mrItemsBody').innerHTML = '<tr><td colspan="4" class="empty">Memuat daftar Material Description...</td></tr>';
+        try {
+          const res = await apiCall('getReconMaterialTemplate');
+          templateItems = Array.isArray(res.items) ? res.items : [];
+        } catch (err) {
+          $('mrItemsBody').innerHTML = `<tr><td colspan="4" class="empty">${esc(err.message)}</td></tr>`;
+          return;
+        }
+      }
+      renderMrTemplateRows(templateItems);
+      $('mrPoNumber').focus();
+    }
+
+    function closeMrModal() {
+      $('mrModal').classList.remove('open');
+      $('mrModal').setAttribute('aria-hidden', 'true');
+    }
+
+    async function handleSaveMrBatch() {
+      const poNumber = ($('mrPoNumber').value || '').trim();
+      if (!poNumber) {
+        showNotice('No. PO wajib diisi untuk Material Request.', false);
+        $('mrPoNumber').focus();
+        return;
+      }
+
+      const items = [...$('mrItemsBody').querySelectorAll('tr[data-name]')].map(tr => ({
+        MATERIAL_NAME: tr.dataset.name,
+        UNIT: tr.dataset.unit || 'PCS',
+        QTY: Number(tr.querySelector('.mr-qty').value) || 0
+      })).filter(it => it.QTY > 0);
+
+      if (!items.length) {
+        showNotice('Isi Qty > 0 minimal pada 1 material.', false);
+        return;
+      }
+
+      const btn = $('btnSaveMrBatch');
+      btn.disabled = true;
+      showNotice(`Menyimpan ${items.length} item Material Request untuk PO ${poNumber}...`, true);
+
       try {
-        const payload = {
+        const res = await apiCall('saveMaterialRequestBatch', {
+          PO_NUMBER: poNumber,
+          PARTNER: ($('mrMitra').value || '').trim(),
+          AREA: ($('mrStasiun').value || '').trim(),
+          WAREHOUSE: ($('mrAlamat').value || '').trim(),
+          TUJUAN: ($('mrAlamat').value || '').trim(),
+          SUB_TYPE: 'NEW_REQ',
+          items
+        });
+
+        closeMrModal();
+        await loadData();
+        showNotice(`Berhasil menyimpan ${res.count} item MR untuk PO ${res.poNumber} (${res.batchId}).`, true);
+      } catch (err) {
+        showNotice('Gagal menyimpan MR: ' + err.message, false);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function findPoMetadata(poNumber) {
+      const target = String(poNumber || '').trim().toLowerCase();
+      if (!target) return null;
+
+      const matches = allRows.filter(r => String(r.PO_NUMBER || '').trim().toLowerCase() === target);
+      if (!matches.length) return null;
+
+      const reqRow = matches.find(r => String(r.TYPE || '').toUpperCase() === 'REQUEST') || matches[0];
+      const pick = key => {
+        if (String(reqRow[key] || '').trim()) return String(reqRow[key]).trim();
+        const found = matches.find(r => String(r[key] || '').trim());
+        return found ? String(found[key]).trim() : '';
+      };
+
+      return {
+        mitra: pick('PARTNER'),
+        stasiun: pick('AREA'),
+        alamatGudang: pick('WAREHOUSE') || pick('TUJUAN')
+      };
+    }
+
+    function applyExportPrefillForPo(poNumber, forceOverwrite = true) {
+      const meta = findPoMetadata(poNumber);
+      if (!meta) {
+        if (forceOverwrite) {
+          $('expMitra').value = '';
+          $('expStasiun').value = '';
+          $('expAlamat').value = '';
+        }
+        return;
+      }
+      if (forceOverwrite || !$('expMitra').value.trim()) $('expMitra').value = meta.mitra;
+      if (forceOverwrite || !$('expStasiun').value.trim()) $('expStasiun').value = meta.stasiun;
+      if (forceOverwrite || !$('expAlamat').value.trim()) $('expAlamat').value = meta.alamatGudang;
+    }
+
+    function openExportModal() {
+      const sel = $('expPoNumber');
+      const prev = sel.value;
+      const poList = [...new Set(allRows.map(r => String(r.PO_NUMBER || '').trim()).filter(Boolean))].sort();
+      if (!poList.length) {
+        showNotice('Tidak ada No PO pada data transaksi.', false);
+        return;
+      }
+      sel.innerHTML = '<option value="">-- Pilih No PO --</option>' +
+        poList.map(po => `<option value="${esc(po)}">${esc(po)}</option>`).join('');
+      if (poList.includes(prev)) {
+        sel.value = prev;
+        applyExportPrefillForPo(prev, false);
+      } else {
+        $('expMitra').value = '';
+        $('expStasiun').value = '';
+        $('expAlamat').value = '';
+      }
+      $('exportModal').classList.add('open');
+      $('exportModal').setAttribute('aria-hidden', 'false');
+    }
+
+    function closeExportModal() {
+      $('exportModal').classList.remove('open');
+      $('exportModal').setAttribute('aria-hidden', 'true');
+    }
+
+    async function handleExport() {
+      const poNumber = ($('expPoNumber').value || '').trim();
+      if (!poNumber) {
+        showNotice('Silakan pilih No PO terlebih dahulu sebelum export Recon.', false);
+        $('expPoNumber').focus();
+        return;
+      }
+
+      const btnConfirm = $('btnConfirmExport');
+      const btnExport = $('btnExport');
+      if (btnConfirm) btnConfirm.disabled = true;
+      if (btnExport) btnExport.disabled = true;
+      showNotice(`Menyiapkan export Recon Material untuk PO ${poNumber}...`, true);
+
+      try {
+        const res = await apiCall('exportReconMaterialExcel', {
+          poNumber,
           from: $('fFrom').value,
           to: $('fTo').value,
           regional: $('fRegional').value,
-          category: $('fCategory').value
-        };
-        const res = await apiCall('exportReconMaterialExcel', payload);
-        if (res.url) {
-          window.open(res.url, '_blank', 'noopener');
-          showNotice('Export selesai. File dibuka di tab baru.', true);
+          category: $('fCategory').value,
+          headerMeta: {
+            noPo: poNumber,
+            mitra: ($('expMitra').value || '').trim(),
+            stasiun: ($('expStasiun').value || '').trim(),
+            alamatGudang: ($('expAlamat').value || '').trim()
+          }
+        });
+
+        if (res.base64) {
+          const link = document.createElement('a');
+          link.href = 'data:' + (res.mimeType || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') + ';base64,' + res.base64;
+          link.download = res.fileName || `Recon_Material_${poNumber}.xlsx`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          closeExportModal();
+          showNotice(`File ${link.download} berhasil diunduh.`, true);
         } else {
-          showNotice('Export selesai.', true);
+          showNotice(res.message || 'Export selesai.', false);
         }
       } catch (err) {
         showNotice('Export gagal: ' + err.message, false);
       } finally {
-        $('btnExport').disabled = false;
+        if (btnConfirm) btnConfirm.disabled = false;
+        if (btnExport) btnExport.disabled = false;
       }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      const qs = new URLSearchParams(location.search);
-      if (qs.get('from')) $('fFrom').value = qs.get('from');
-      if (qs.get('to')) $('fTo').value = qs.get('to');
-      if (qs.get('regional')) $('fRegional').value = qs.get('regional');
-
-      ['fFrom','fTo','fType','fRegional','fCategory','fSearch'].forEach(id => {
-        $(id).addEventListener('input', renderAll);
-        $(id).addEventListener('change', renderAll);
+      const cfg = window.APP_CONFIG || {};
+      document.querySelectorAll('.brand-company').forEach(el => {
+        el.textContent = cfg.COMPANY_NAME || 'PT.PULINTA KARYA UTAMA';
       });
+      document.querySelectorAll('.brand-logo').forEach(img => {
+        img.style.display = '';
+        img.src = cfg.LOGO_URL || './Logo.png';
+      });
+
+      ['fFrom','fTo','fType','fSubType','fRegional','fCategory','fSearch'].forEach(id => {
+        const el = $(id);
+        if (!el) return;
+        el.addEventListener('input', renderAll);
+        el.addEventListener('change', renderAll);
+      });
+
+      $('btnBackCategory').addEventListener('click', () => {
+        selectedCategoryDrill = '';
+        renderCharts(getFilteredRows());
+      });
+      $('btnBackRegional').addEventListener('click', () => {
+        selectedRegionalDrill = '';
+        renderCharts(getFilteredRows());
+      });
+
+      $('btnOpenMrModal').addEventListener('click', openMrModal);
+      $('btnCancelMr').addEventListener('click', closeMrModal);
+      $('btnSaveMrBatch').addEventListener('click', handleSaveMrBatch);
+      $('mrModal').addEventListener('click', e => {
+        if (e.target === $('mrModal')) closeMrModal();
+      });
+
       $('btnRefresh').addEventListener('click', loadData);
-      $('btnExport').addEventListener('click', handleExport);
+      $('btnExport').addEventListener('click', openExportModal);
+      $('expPoNumber').addEventListener('change', e => applyExportPrefillForPo(e.target.value, true));
+      $('btnCancelExport').addEventListener('click', closeExportModal);
+      $('btnConfirmExport').addEventListener('click', handleExport);
+      $('exportModal').addEventListener('click', e => {
+        if (e.target === $('exportModal')) closeExportModal();
+      });
 
       loadData();
     });
-    (function applyBranding() {
-      const cfg = window.APP_CONFIG || {};
-      const company = cfg.COMPANY_NAME || 'PT.....';
-      const logoUrl = cfg.LOGO_URL || './logo.png';
-
-      document.querySelectorAll('.brand-company').forEach(el => {
-        el.textContent = company;
-      });
-
-      document.querySelectorAll('.brand-logo').forEach(img => {
-        img.src = logoUrl;
-      });
-    })();
   </script>
 </body>
 </html>
