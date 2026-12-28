@@ -48,19 +48,34 @@
     .pill{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;display:inline-block}
     .pill.in{background:#e0f2fe;color:var(--in)}.pill.out{background:#ffedd5;color:var(--out)}
     .empty{text-align:center;color:var(--muted);padding:28px 12px}
+
+    .brand-lockup{display:flex;align-items:center;gap:10px}
+    .brand-logo{width:38px;height:38px;object-fit:contain;border-radius:9px;background:#fff;border:1px solid var(--line);padding:3px;flex-shrink:0}
+    .brand-fallback{width:38px;height:38px;border-radius:9px;background:#ecfdf5;color:var(--primary);display:none;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0}
+    .brand-text{display:flex;flex-direction:column;line-height:1.15}
+    .brand-company{font-size:11px;font-weight:700;color:var(--muted);margin-top:2px}
+
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <h1>Warehouse Dashboard</h1>
+      <div class="brand-lockup">
+        <img
+          src="./logo.png"
+          alt="Logo Perusahaan"
+          class="brand-logo"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+        />
+        <div class="brand-fallback" aria-hidden="true">PT</div>
+        <div class="brand-text">
+          <h1>Warehouse Dashboard</h1>
+          <div class="brand-company">PT.PULINTA</div>
+        </div>
+      </div>
       <span class="badge">GITHUB PAGES</span>
     </div>
-    <div class="nav-actions">
-      <a class="btn" href="./mobile.html">Form Mobile</a>
-      <button class="btn" id="btnRefresh" type="button">Refresh</button>
-      <button class="btn primary" id="btnExport" type="button">Export Recon</button>
-    </div>
+
   </header>
 
   <main class="wrap">
