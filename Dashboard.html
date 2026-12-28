@@ -303,6 +303,19 @@
 
       loadData();
     });
+    (function applyBranding() {
+      const cfg = window.APP_CONFIG || {};
+      const company = cfg.COMPANY_NAME || 'PT.....';
+      const logoUrl = cfg.LOGO_URL || './logo.png';
+
+      document.querySelectorAll('.brand-company').forEach(el => {
+        el.textContent = company;
+      });
+
+      document.querySelectorAll('.brand-logo').forEach(img => {
+        img.src = logoUrl;
+      });
+    })();
   </script>
 </body>
 </html>
